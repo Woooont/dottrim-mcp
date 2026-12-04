@@ -23,7 +23,8 @@
     "background-removal",
     "gamedev",
     "claude-code",
-    "cursor"
+    "cursor",
+    "pixelart"
   ],
   "homepage": "https://www.odwo.kr/dottrim/en/",
   "license": "MIT",
@@ -41,4 +42,3 @@
     "url": "https://github.com/Woooont/dottrim-mcp/issues"
   }
 }
-

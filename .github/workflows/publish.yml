@@ -27,6 +27,7 @@ jobs:
           V=$(node -p "require('./package.json').version")
           if npm view "dottrim-mcp@$V" version >/dev/null 2>&1; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - if: steps.chk.outputs.skip != '1'
-        run: npm publish --access public --provenance
+        # Staged publish: the release waits on npmjs.com (Staged Packages) until the owner approves it with 2FA.
+        run: npm stage publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
