@@ -1,9 +1,11 @@
-# Publish to npm when a tag like v0.1.0 is pushed.
+# Publish to npm when package.json on main carries a version that is not on npm yet.
 # First release: uses the NPM_TOKEN repository secret. Later releases can switch to npm trusted publishing (OIDC) and the secret can be deleted.
 name: Publish to npm
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['package.json']
+  workflow_dispatch:
 permissions:
   contents: read
   id-token: write
@@ -19,6 +21,12 @@ jobs:
       - run: npm install -g npm@latest
       - run: npm install --no-audit --no-fund
       - run: node --check index.js
-      - run: npm publish --access public --provenance
+      - name: Skip if this version is already on npm
+        id: chk
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if npm view "dottrim-mcp@$V" version >/dev/null 2>&1; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.chk.outputs.skip != '1'
+        run: npm publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
