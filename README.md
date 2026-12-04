@@ -22,7 +22,7 @@ Needs Node.js 18 or newer.
 **Claude Code**
 
 ```sh
-claude mcp add dottrim -- npx -y https://www.odwo.kr/dottrim/mcp/dottrim-mcp-0.1.0.tgz
+claude mcp add dottrim -- npx -y dottrim-mcp
 ```
 
 **Cursor, Claude Desktop, Windsurf, …** (MCP config JSON)
@@ -32,7 +32,7 @@ claude mcp add dottrim -- npx -y https://www.odwo.kr/dottrim/mcp/dottrim-mcp-0.1
   "mcpServers": {
     "dottrim": {
       "command": "npx",
-      "args": ["-y", "https://www.odwo.kr/dottrim/mcp/dottrim-mcp-0.1.0.tgz"]
+      "args": ["-y", "dottrim-mcp"]
     }
   }
 }
