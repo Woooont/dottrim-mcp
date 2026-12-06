@@ -1,5 +1,5 @@
 # Publish to npm when package.json on main carries a version that is not on npm yet.
-# First release: uses the NPM_TOKEN repository secret. Later releases can switch to npm trusted publishing (OIDC) and the secret can be deleted.
+# npm trusted publishing (OIDC): no token. Configured on npmjs.com for Woooont/dottrim-mcp, workflow publish.yml.
 name: Publish to npm
 on:
   push:
@@ -29,5 +29,3 @@ jobs:
       - if: steps.chk.outputs.skip != '1'
         # Staged publish: the release waits on npmjs.com (Staged Packages) until the owner approves it with 2FA.
         run: npm stage publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

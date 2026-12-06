@@ -10,7 +10,7 @@ import { resolve, dirname, basename, extname, join } from 'node:path';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const BASE = (process.env.DOTTRIM_URL || 'https://www.odwo.kr').replace(/\/+$/, '');
 const MAX_BYTES = 40 << 20;
 
@@ -38,6 +38,17 @@ function upscale(pngBytes, k) {
   return PNG.sync.write(out);
 }
 
+// With a size, the server places the sprite on a canvas the shape of the input picture (as the web page does before
+// saving): cut it down to the sprite itself
+function cropToObject(pngBytes) {
+  const im = PNG.sync.read(pngBytes); let x0 = im.width, y0 = im.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) if (im.data[(y * im.width + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0 || (x0 === 0 && y0 === 0 && x1 === im.width - 1 && y1 === im.height - 1)) return null;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, out = new PNG({ width: w, height: h });
+  for (let y = 0; y < h; y++) im.data.copy(out.data, y * w * 4, ((y0 + y) * im.width + x0) * 4, ((y0 + y) * im.width + x1 + 1) * 4);
+  return { png: PNG.sync.write(out), width: w, height: h };
+}
+
 async function callDotTrim(query, png) {
   let r;
   try {
@@ -63,14 +74,15 @@ async function run(kind, a) {
   else { if (a.outline === false) q.set('outline', '0'); if (a.size) q.set('size', String(a.size)); }
   if (a.colors) q.set('k', String(a.colors));
   const j = await callDotTrim(q.toString(), png);
-  const raw = Buffer.from(j.png, 'base64'), scale = a.scale || 1, outBytes = upscale(raw, scale);
+  let raw = Buffer.from(j.png, 'base64');
+  if (kind === 'sprite' && a.size) { const c = cropToObject(raw); if (c) { raw = c.png; j.width = c.width; j.height = c.height; } }
+  const scale = a.scale || 1, outBytes = upscale(raw, scale);
   const output = resolve(a.output_path || join(dirname(input), `${basename(input, extname(input))}_dottrim.png`));
   await writeFile(output, outBytes);
   const lines = [
     `Saved: ${output}`,
     `Result: ${j.width}×${j.height} dots${scale > 1 ? `, saved at ×${scale} (${j.width * scale}×${j.height * scale} px)` : ' (1 dot = 1 px)'}.`,
     kind === 'clean' && j.step > 1 ? `Dot size in the input: about ${Math.round(j.step * 100) / 100} px.` : '',
-    j.repeat ? 'Same image as before: not counted toward the daily limit.' : '',
     j.me && j.me.left != null ? `Daily images left: ${j.me.left}/${j.me.daily}.` : ''
   ].filter(Boolean);
   const content = [{ type: 'text', text: lines.join('\n') }];

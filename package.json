@@ -1,6 +1,6 @@
 {
   "name": "dottrim-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for DotTrim: turn AI-generated or blurry pixel art into clean, game-ready pixel art (one color per dot), and cut out sprites with a transparent background.",
   "type": "module",
   "bin": {

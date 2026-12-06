@@ -15,6 +15,20 @@ Results are saved as PNG with **one dot = one pixel** (use `scale` to save them 
 
 Web version: https://www.odwo.kr/dottrim/en/ · API docs: https://www.odwo.kr/dottrim/api-docs/
 
+## No install: use the link
+
+DotTrim also runs as a remote MCP server. Add this URL (Streamable HTTP) and give images as a public link or base64:
+
+```
+https://www.odwo.kr/dottrim/mcp
+```
+
+```sh
+claude mcp add --transport http dottrim https://www.odwo.kr/dottrim/mcp
+```
+
+The package below works with files on your computer instead (reads the input, saves the result).
+
 ## Install
 
 Needs Node.js 18 or newer.
@@ -63,7 +77,7 @@ claude mcp add dottrim -- npx -y dottrim-mcp
 
 ## Limits and privacy
 
-- Free, no account. **50 new images per day per IP address**; running the same image again with other settings is free.
+- Free, no account, no daily limit for MCP.
 - Images up to 4096 px on the long side, PNG or JPEG.
 - Images are sent to the DotTrim server (www.odwo.kr) for conversion and are not stored, except when an automatic quality check flags a result: then the image and result are kept for 3 days to find the cause. See the [privacy policy](https://www.odwo.kr/privacy/) (Korean).
 
